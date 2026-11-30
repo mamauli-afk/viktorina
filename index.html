@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>✨ Угадай коллегу! ✨</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 15% 10%, #1b3a2e 0%, transparent 45%),
+        radial-gradient(circle at 85% 90%, #143a2a 0%, transparent 50%),
+        radial-gradient(circle at 20% 10%, #1b2a5e 0%, #0b1437 45%, #050a1f 100%);
+      font-family: 'Segoe UI', 'Poppins', system-ui, sans-serif;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 2rem 1.5rem;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .snow-canvas {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 0;
+    }
+
+    .stars {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background-image:
+        radial-gradient(2px 2px at 10% 20%, #fff8c9, transparent),
+        radial-gradient(2px 2px at 80% 15%, #b8f5c8, transparent),
+        radial-gradient(1.5px 1.5px at 35% 70%, #ffffff, transparent),
+        radial-gradient(2px 2px at 65% 45%, #a8f0b8, transparent),
+        radial-gradient(1.5px 1.5px at 90% 80%, #ffffff, transparent),
+        radial-gradient(2px 2px at 50% 10%, #ffe9a8, transparent),
+        radial-gradient(2px 2px at 25% 55%, #7bed9f, transparent),
+        radial-gradient(1.5px 1.5px at 75% 65%, #b8f5c8, transparent);
+      background-size: 100% 100%;
+      animation: twinkle 4s ease-in-out infinite alternate;
+    }
+
+    @keyframes twinkle { from { opacity: 0.4; } to { opacity: 1; } }
+
+    .garland {
+      position: fixed; top: 0; left: 0; width: 100%; height: 70px;
+      pointer-events: none; z-index: 1;
+      display: flex; justify-content: space-around; align-items: flex-start;
+      padding: 0 1rem;
+    }
+
+    .garland .bulb {
+      width: 12px; height: 12px; border-radius: 50%; margin-top: 20px;
+      box-shadow: 0 0 12px currentColor, 0 0 24px currentColor;
+      animation: glow 1.8s ease-in-out infinite alternate;
+    }
+
+    .bulb:nth-child(odd)  { color: #ffd966; background: #ffd966; }
+    .bulb:nth-child(even) { color: #ff6b6b; background: #ff6b6b; }
+    .bulb:nth-child(3n)   { color: #7bed9f; background: #7bed9f; animation-delay: 0.4s; }
+    .bulb:nth-child(4n)   { color: #2ecc71; background: #2ecc71; animation-delay: 0.6s; }
+    .bulb:nth-child(5n)   { color: #74b9ff; background: #74b9ff; animation-delay: 0.8s; }
+
+    @keyframes glow { from { opacity: 0.6; transform: scale(0.9); } to { opacity: 1; transform: scale(1.15); } }
+
+    .game-container {
+      max-width: 900px; width: 100%;
+      background: rgba(255, 255, 255, 0.93);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-radius: 48px;
+      box-shadow:
+        0 30px 60px rgba(0, 0, 0, 0.45),
+        0 0 0 6px #ffffff30,
+        0 0 0 12px #7bed9f40,
+        0 0 0 18px #ffd96630,
+        0 0 70px #2ecc7130;
+      padding: 2.5rem 2rem 3rem;
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      position: relative; z-index: 2;
+      animation: containerIn 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes containerIn {
+      from { opacity: 0; transform: translateY(30px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    h1 {
+      font-size: 2.4rem; font-weight: 800; color: #1b4a2e; text-align: center;
+      margin-bottom: 0.3rem;
+      text-shadow: 0 4px 8px #7bed9f, 0 2px 0 #ffffff, 0 6px 18px #2ecc7140;
+      display: flex; align-items: center; justify-content: center;
+      gap: 0.5rem; flex-wrap: wrap;
+      animation: titleBounce 3s ease-in-out infinite;
+    }
+
+    @keyframes titleBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    .subhead {
+      text-align: center; font-size: 1.1rem; font-weight: 500; color: #1b4a2e;
+      margin-bottom: 2rem; background: #f0fff4e0;
+      padding: 0.5rem 1.5rem; border-radius: 100px;
+      display: inline-block; margin-left: auto; margin-right: auto;
+      width: fit-content; box-shadow: 0 2px 10px #00000012;
+      border: 1px solid #7bed9f80;
+    }
+
+    .tabs-list { display: flex; flex-direction: column; gap: 0.9rem; margin-top: 0.5rem; }
+
+    .tab-item {
+      background: #ffffff; border-radius: 28px;
+      box-shadow: 0 6px 0 #cbb2c0, 0 10px 20px rgba(0, 0, 0, 0.06);
+      border: 2px solid #ffffff; overflow: hidden;
+      transition: box-shadow 0.15s, transform 0.25s;
+      animation: cardIn 0.5s ease both;
+    }
+
+    .tab-item.active {
+      box-shadow: 0 8px 0 #8fbf9f, 0 14px 28px rgba(46, 204, 113, 0.25);
+      border-color: #7bed9f;
+    }
+
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .tab-item:hover { transform: translateY(-2px); }
+
+    .tab-header {
+      width: 100%; background: transparent; border: none;
+      padding: 1.2rem 1.5rem; font-size: 1.25rem; font-weight: 700; color: #1b4a2e;
+      text-align: left; cursor: pointer; display: flex; align-items: center;
+      justify-content: space-between; gap: 1rem; font-family: inherit;
+      transition: background 0.15s; letter-spacing: -0.01em;
+    }
+
+    .tab-header:hover { background: #f0fff4; }
+
+    .tab-header .tab-num {
+      background: linear-gradient(135deg, #7bed9f, #2ecc71);
+      color: #0f3a1f; font-size: 0.85rem; font-weight: 800;
+      padding: 0.25rem 0.7rem; border-radius: 40px;
+      box-shadow: 0 3px 0 #1e8a4a; flex-shrink: 0;
+    }
+
+    .tab-header .tab-title {
+      flex: 1; text-align: left; display: flex; align-items: center;
+      gap: 0.6rem; flex-wrap: wrap;
+    }
+
+    .tab-header .tab-arrow {
+      font-size: 1.2rem; transition: transform 0.25s ease;
+      color: #2e8b57; flex-shrink: 0;
+    }
+
+    .tab-item.active .tab-arrow { transform: rotate(180deg); }
+
+    .tab-body {
+      max-height: 0; overflow: hidden;
+      transition: max-height 0.35s ease, padding 0.25s ease;
+      padding: 0 1.5rem; background: #f7fff9;
+    }
+
+    .tab-item.active .tab-body { max-height: 1200px; padding: 0 1.5rem 1.5rem; }
+
+    /* ИЗМЕНЕНО ЗДЕСЬ: object-fit: contain и height: auto, чтобы картинка влезала полностью */
+    .tab-image {
+      display: block; width: 100%; height: auto; max-height: 450px; object-fit: contain;
+      border-radius: 22px; margin: 0 0 1.2rem; border: 4px solid #7bed9f;
+      box-shadow: 0 8px 24px #00000020, 0 0 0 4px #ffffff, 0 0 0 8px #2ecc7130;
+      background: #f0fff4; transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .tab-image:hover {
+      transform: scale(1.01);
+      box-shadow: 0 12px 32px #00000030, 0 0 0 4px #ffffff, 0 0 0 8px #2ecc7150;
+    }
+
+    .guess-btn {
+      background: linear-gradient(135deg, #1e8a4a, #2ecc71);
+      color: white; border: none; border-radius: 60px;
+      padding: 0.9rem 2rem; font-size: 1.05rem; font-weight: 700; cursor: pointer;
+      box-shadow: 0 6px 0 #0f4a26, 0 8px 18px -4px #0f4a26;
+      transition: all 0.15s ease; font-family: inherit;
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      margin-bottom: 1.2rem; animation: btnPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes btnPulse {
+      0%, 100% { box-shadow: 0 6px 0 #0f4a26, 0 8px 18px -4px #0f4a26; }
+      50%      { box-shadow: 0 6px 0 #0f4a26, 0 8px 28px 0 #2ecc7180; }
+    }
+
+    .guess-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #0f4a26, 0 6px 12px -3px #0f4a26; }
+    .guess-btn:hover { background: linear-gradient(135deg, #2ecc71, #7bed9f); color: #0f3a1f; }
+
+    .names-grid {
+      display: none; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+      gap: 0.7rem; margin-top: 0.5rem; animation: fadeSlide 0.3s ease;
+    }
+
+    .names-grid.show { display: grid; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .name-btn {
+      background: #ffffff; border: 2px solid #ffffff; border-radius: 100px;
+      padding: 0.8rem 0.5rem; font-size: 0.95rem; font-weight: 600;
+      color: #1b4a2e; cursor: pointer;
+      box-shadow: 0 5px 0 #a8d8b8, 0 5px 12px rgba(0, 0, 0, 0.07);
+      transition: all 0.15s ease; font-family: inherit;
+      word-break: break-word; line-height: 1.3;
+    }
+
+    .name-btn:hover:not(:disabled) {
+      transform: scale(1.03) translateY(-2px); background: #f0fff4;
+      box-shadow: 0 7px 0 #8fbf9f, 0 8px 16px rgba(0, 0, 0, 0.1), 0 0 12px #7bed9f80;
+    }
+
+    .name-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #8fbf9f, 0 5px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    .name-btn.selected-correct {
+      background: #b0f7b0; box-shadow: 0 3px 0 #308530, 0 5px 12px #99dd99, 0 0 20px #4caf5080;
+      border-color: #4caf50; color: #1e3a1e; transform: translateY(2px);
+    }
+
+    .name-btn.selected-wrong {
+      background: #ffc1c1; box-shadow: 0 3px 0 #b34141, 0 5px 12px #f7a1a1;
+      border-color: #e05e5e; color: #551515; transform: translateY(2px);
+    }
+
+    .name-btn:disabled { opacity: 0.85; cursor: not-allowed; filter: saturate(0.8); }
+
+    .name-btn.correct-reveal {
+      background: #c8f7c8; border: 3px solid #1e7e1e;
+      box-shadow: 0 0 0 3px #b0e0b0, 0 5px 0 #2d712d, 0 0 20px #1e7e1e60;
+      font-weight: 800; animation: revealPulse 0.6s ease;
+    }
+
+    @keyframes revealPulse {
+      0% { transform: scale(0.95); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+
+    .message {
+      font-size: 1.05rem; font-weight: 600; padding: 0.8rem 1.4rem;
+      border-radius: 40px; background: #f0fff4; color: #1b4a2e;
+      box-shadow: 0 4px 0 #a8d8b8; text-align: center;
+      transition: all 0.2s; border: 1px solid #c8f7c8; margin-top: 1rem;
+    }
+
+    .message.success { background: #c8f7c8; box-shadow: 0 4px 0 #4f9e4f; color: #144d14; }
+    .message.error { background: #ffcfcf; box-shadow: 0 4px 0 #b85a5a; color: #5e1c1c; }
+
+    .footer-note {
+      text-align: center; margin-top: 1.8rem; color: #2e6b4a;
+      font-weight: 500; font-size: 0.9rem;
+    }
+
+    .pdf-bar {
+      display: flex; justify-content: center; margin-top: 1.8rem;
+      padding-top: 1.4rem; border-top: 2px dashed #7bed9f80;
+    }
+
+    .pdf-btn {
+      background: linear-gradient(135deg, #0f4a26, #2e8b57);
+      color: #fff; border: none; border-radius: 60px;
+      padding: 1rem 2.4rem; font-size: 1.05rem; font-weight: 800; cursor: pointer;
+      box-shadow: 0 6px 0 #0a2f18, 0 8px 22px -4px #0a2f18;
+      transition: all 0.15s ease; font-family: inherit;
+      display: inline-flex; align-items: center; gap: 0.6rem; letter-spacing: 0.01em;
+    }
+
+    .pdf-btn:hover { background: linear-gradient(135deg, #2e8b57, #7bed9f); color: #0f3a1f; }
+    .pdf-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #0a2f18, 0 6px 12px -3px #0a2f18; }
+    .pdf-btn:disabled { opacity: 0.7; cursor: wait; }
+
+    @media (max-width: 600px) {
+      body { padding: 1rem 0.7rem; }
+      .game-container { padding: 1.6rem 1rem 2rem; border-radius: 32px; }
+      h1 { font-size: 1.7rem; }
+      .subhead { font-size: 0.95rem; padding: 0.4rem 1rem; }
+      .tab-header { padding: 1rem 1rem; font-size: 1.05rem; }
+      .tab-body { padding: 0 1rem; }
+      .tab-item.active .tab-body { padding: 0 1rem 1.2rem; }
+      
+      /* ИЗМЕНЕНО ДЛЯ МОБИЛЬНЫХ: адаптивная высота */
+      .tab-image { max-height: 300px; }
+      
+      .names-grid { grid-template-columns: repeat(2, 1fr); }
+      .name-btn { font-size: 0.85rem; padding: 0.7rem 0.3rem; }
+      .guess-btn { font-size: 0.95rem; padding: 0.8rem 1.5rem; }
+      .pdf-btn { font-size: 0.95rem; padding: 0.85rem 1.4rem; }
+    }
+  </style>
+</head>
+<body>
+  <canvas class="snow-canvas" id="snowCanvas"></canvas>
+  <div class="stars"></div>
+  <div class="garland">
+    <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+    <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+    <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+    <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+    <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+  </div>
+
+  <div class="game-container">
+    <h1><span>🎄</span> Угадай коллегу <span>🎁</span></h1>
+    <div class="subhead">Посмотри на картинку и выбери правильную фамилию</div>
+
+    <div class="tabs-list" id="tabsList"></div>
+
+    <div class="pdf-bar">
+      <button class="pdf-btn" id="pdfBtn" type="button">
+        <span>📄</span> Сохранить результат в PDF
+      </button>
+    </div>
+
+    <div class="footer-note">* 14 коллег, 14 картинок — каждая ведёт к одной фамилии</div>
+  </div>
+
+  <!-- Подключаем jsPDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <script>
+    (function() {
+      const SURNAMES = [
+        'Дешина И.А.',        // 0
+        'Ляшенко А.В.',       // 1
+        'Рогачева О.Н.',      // 2
+        'Рогачев А.А.',       // 3
+        'Капустина Е.И.',     // 4
+        'Зенцова Я.Н.',       // 5
+        'Зюбан Е.В.',         // 6
+        'Косинова И.В.',      // 7
+        'Жук Н.М.',           // 8
+        'Ковалев Н.А.',       // 9
+        'Васильченко С.Д.',   // 10
+        'Сечнев Д.В.',        // 11
+        'Билозерский В.И.',   // 12
+        'Финошкин Д.Б.'       // 13
+      ];
+
+      const FACTS = [
+        { title: 'Креативный и стильный', image: 'images/1.jpg', correctIndex: 11 },
+        { title: 'Всегда с ноутбуком', image: 'images/2.jpg', correctIndex: 12 },
+        { title: 'Душа компании', image: 'images/3.jpg', correctIndex: 5 },
+        { title: 'Спокойствие и порядок', image: 'images/4.jpg', correctIndex: 1 },
+        { title: 'Самый классный и энергичный', image: 'images/5.jpg', correctIndex: 10 },
+        { title: 'Любитель чая', image: 'images/6.jpg', correctIndex: 2 },
+        { title: 'Мастер на все руки', image: 'images/7.jpg', correctIndex: 9 },
+        { title: 'Любитель работать', image: 'images/8.jpg', correctIndex: 13 },
+        { title: 'Бумажный король', image: 'images/9.jpg', correctIndex: 4 },
+        { title: 'Любитель растений', image: 'images/10.jpg', correctIndex: 7 },
+        { title: 'Путешественник', image: 'images/11.jpg', correctIndex: 6 },
+        { title: 'Музыкальный маньяк', image: 'images/12.jpg', correctIndex: 0 },
+        { title: 'Гурман и кулинар', image: 'images/13.jpg', correctIndex: 3 },
+        { title: 'Художник в душе', image: 'images/14.jpg', correctIndex: 8 }
+      ];
+
+      const results = new Array(FACTS.length).fill(null);
+      const tabsList = document.getElementById('tabsList');
+      const pdfBtn = document.getElementById('pdfBtn');
+
+      function renderTabs() {
+        tabsList.innerHTML = '';
+
+        FACTS.forEach((fact, idx) => {
+          const tabItem = document.createElement('div');
+          tabItem.className = 'tab-item';
+          tabItem.dataset.tabIndex = idx;
+
+          const header = document.createElement('button');
+          header.className = 'tab-header';
+          header.setAttribute('aria-expanded', 'false');
+          header.innerHTML = `
+            <span class="tab-num">${idx + 1}</span>
+            <span class="tab-title">${fact.title}</span>
+            <span class="tab-arrow">▼</span>
+          `;
+          header.addEventListener('click', () => toggleTab(tabItem));
+
+          const body = document.createElement('div');
+          body.className = 'tab-body';
+
+          const img = document.createElement('img');
+          img.className = 'tab-image';
+          img.src = fact.image;
+          img.alt = fact.title;
+          img.loading = 'lazy';
+          img.addEventListener('error', () => {
+            img.alt = 'Картинка не найдена: ' + fact.image;
+            img.style.minHeight = '180px';
+            img.style.objectFit = 'contain';
+            img.style.background = '#f0fff4';
+          });
+
+          const guessBtn = document.createElement('button');
+          guessBtn.className = 'guess-btn';
+          guessBtn.innerHTML = '<span>🔍</span> Угадать фамилию';
+          guessBtn.addEventListener('click', () => showGuessGrid(idx, tabItem));
+
+          const grid = document.createElement('div');
+          grid.className = 'names-grid';
+          grid.id = `namesGrid-${idx}`;
+
+          const msg = document.createElement('div');
+          msg.className = 'message';
+          msg.id = `message-${idx}`;
+          msg.textContent = 'Выбери фамилию 👆';
+          msg.style.display = 'none';
+
+          body.appendChild(img);
+          body.appendChild(guessBtn);
+          body.appendChild(grid);
+          body.appendChild(msg);
+
+          tabItem.appendChild(header);
+          tabItem.appendChild(body);
+          tabsList.appendChild(tabItem);
+        });
+      }
+
+      function toggleTab(tabItem) {
+        const isActive = tabItem.classList.contains('active');
+
+        document.querySelectorAll('.tab-item').forEach(item => {
+          item.classList.remove('active');
+          const header = item.querySelector('.tab-header');
+          if (header) header.setAttribute('aria-expanded', 'false');
+        });
+
+        if (!isActive) {
+          tabItem.classList.add('active');
+          const header = tabItem.querySelector('.tab-header');
+          if (header) header.setAttribute('aria-expanded', 'true');
+        }
+      }
+
+      function showGuessGrid(factIndex, tabItem) {
+        const grid = tabItem.querySelector(`#namesGrid-${factIndex}`);
+        const msg = tabItem.querySelector(`#message-${factIndex}`);
+        const guessBtn = tabItem.querySelector('.guess-btn');
+
+        if (grid.classList.contains('show')) return;
+
+        grid.innerHTML = '';
+        SURNAMES.forEach((surname, sIdx) => {
+          const btn = document.createElement('button');
+          btn.className = 'name-btn';
+          btn.textContent = surname;
+          btn.dataset.surnameIndex = sIdx;
+          btn.addEventListener('click', () => handleGuess(factIndex, sIdx, btn, grid, msg, guessBtn));
+          grid.appendChild(btn);
+        });
+
+        grid.classList.add('show');
+        msg.style.display = 'block';
+        msg.textContent = 'Выбери фамилию 👆';
+        msg.className = 'message';
+        guessBtn.style.display = 'none';
+      }
+
+      function handleGuess(factIndex, chosenIndex, chosenBtn, grid, msg, guessBtn) {
+        const fact = FACTS[factIndex];
+        const isCorrect = (chosenIndex === fact.correctIndex);
+
+        results[factIndex] = { chosenIndex, isCorrect };
+
+        grid.querySelectorAll('.name-btn').forEach(btn => btn.disabled = true);
+
+        if (isCorrect) {
+          chosenBtn.classList.add('selected-correct');
+          msg.textContent = `✅ Верно! Это ${SURNAMES[fact.correctIndex]}! 🎉`;
+          msg.className = 'message success';
+        } else {
+          chosenBtn.classList.add('selected-wrong');
+          const correctBtn = grid.querySelector(`.name-btn[data-surname-index="${fact.correctIndex}"]`);
+          if (correctBtn) correctBtn.classList.add('correct-reveal');
+          msg.textContent = `❌ Не угадал. Правильный ответ: ${SURNAMES[fact.correctIndex]}`;
+          msg.className = 'message error';
+        }
+
+        msg.style.display = 'block';
+      }
+
+      // ---------- PDF ЧЕРЕЗ CANVAS ----------
+      function savePDF() {
+        if (!window.jspdf || !window.jspdf.jsPDF) {
+          alert('Библиотека jsPDF не загрузилась. Проверьте интернет.');
+          return;
+        }
+
+        const { jsPDF } = window.jspdf;
+        pdfBtn.disabled = true;
+        const originalText = pdfBtn.innerHTML;
+        pdfBtn.innerHTML = '<span>⏳</span> Формируем PDF...';
+
+        // 1. Статистика
+        const total = FACTS.length;
+        let correct = 0, wrong = 0, skipped = 0;
+        results.forEach(r => {
+          if (!r) skipped++;
+          else if (r.isCorrect) correct++;
+          else wrong++;
+        });
+
+        const now = new Date();
+        const dateStr = now.toLocaleDateString('ru-RU', { day: '2-digit', month: 'long', year: 'numeric' });
+        const timeStr = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+
+        // 2. Canvas (A4 150 DPI = 1240x1754)
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        const width = 1240;
+        const height = 1754;
+        canvas.width = width;
+        canvas.height = height;
+
+        // Фон
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, width, height);
+
+        // Заголовок
+        ctx.fillStyle = '#1b4a2e';
+        ctx.font = 'bold 44px "Segoe UI", Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Результаты игры «Угадай коллегу»', width / 2, 90);
+
+        // Дата
+        ctx.fillStyle = '#4a6a5a';
+        ctx.font = '22px "Segoe UI", Arial, sans-serif';
+        ctx.fillText(`Дата: ${dateStr}, ${timeStr}`, width / 2, 140);
+
+        // Сводка (сдвинута влево)
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#1b2a3e';
+        ctx.font = 'bold 26px "Segoe UI", Arial, sans-serif';
+        ctx.fillText(`Всего: ${total}`, 60, 210);
+        ctx.fillText(`Верно: ${correct}`, 320, 210);
+        ctx.fillText(`Неверно: ${wrong}`, 580, 210);
+        ctx.fillText(`Без ответа: ${skipped}`, 880, 210);
+
+        // Линия под сводкой
+        ctx.beginPath();
+        ctx.moveTo(60, 240);
+        ctx.lineTo(width - 60, 240);
+        ctx.strokeStyle = '#7bed9f';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        // Заголовки таблицы (ширины сдвинуты, чтобы влезло)
+        const tableStartY = 290;
+        const rowHeight = 75;
+        const colX = [60, 140, 560, 800, 1050]; // <-- Сдвинуто левее, чтобы "Статус" влез
+
+        ctx.fillStyle = '#1b4a2e';
+        ctx.font = 'bold 18px "Segoe UI", Arial, sans-serif';
+        ctx.fillText('№', colX[0], tableStartY);
+        ctx.fillText('Описание', colX[1], tableStartY);
+        ctx.fillText('Твой ответ', colX[2], tableStartY);
+        ctx.fillText('Правильный ответ', colX[3], tableStartY);
+        ctx.fillText('Статус', colX[4], tableStartY);
+
+        // Линия под заголовком
+        ctx.beginPath();
+        ctx.moveTo(60, tableStartY + 20);
+        ctx.lineTo(width - 60, tableStartY + 20);
+        ctx.strokeStyle = '#e0e0e0';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Строки
+        let currentY = tableStartY + 60;
+
+        FACTS.forEach((fact, idx) => {
+          const r = results[idx];
+          let statusText, chosenText, statusColor;
+
+          if (!r) {
+            statusText = 'Не отвечено';
+            chosenText = '—';
+            statusColor = '#6b7680';
+          } else if (r.isCorrect) {
+            statusText = 'Верно';
+            chosenText = SURNAMES[r.chosenIndex];
+            statusColor = '#1e7e1e';
+          } else {
+            statusText = 'Неверно';
+            chosenText = SURNAMES[r.chosenIndex];
+            statusColor = '#b34141';
+          }
+
+          // Номер
+          ctx.fillStyle = '#1b2a3e';
+          ctx.font = '16px "Segoe UI", Arial, sans-serif';
+          ctx.fillText(`${idx + 1}`, colX[0], currentY);
+
+          // Описание
+          ctx.fillText(fact.title, colX[1], currentY);
+
+          // Ответ
+          ctx.fillText(chosenText, colX[2], currentY);
+
+          // Правильный
+          ctx.fillText(SURNAMES[fact.correctIndex], colX[3], currentY);
+
+          // Статус
+          ctx.fillStyle = statusColor;
+          ctx.font = 'bold 16px "Segoe UI", Arial, sans-serif';
+          ctx.fillText(statusText, colX[4], currentY);
+
+          currentY += rowHeight;
+
+          // Разделительная линия
+          ctx.beginPath();
+          ctx.moveTo(60, currentY - 20);
+          ctx.lineTo(width - 60, currentY - 20);
+          ctx.strokeStyle = '#f0f0f0';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        });
+
+        // Футер
+        ctx.fillStyle = '#7a8a80';
+        ctx.font = '16px "Segoe UI", Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Сгенерировано автоматически в игре «Угадай коллегу»', width / 2, height - 50);
+
+        // 3. Вставка в PDF
+        const imgData = canvas.toDataURL('image/jpeg', 0.95);
+        const pdf = new jsPDF('p', 'mm', 'a4');
+        pdf.addImage(imgData, 'JPEG', 0, 0, 210, 297);
+        pdf.save('ugaday-kollegu-result.pdf');
+
+        pdfBtn.disabled = false;
+        pdfBtn.innerHTML = originalText;
+      }
+
+      pdfBtn.addEventListener('click', savePDF);
+
+      renderTabs();
+
+      // ---------- ПАДАЮЩИЙ СНЕГ ----------
+      const canvas = document.getElementById('snowCanvas');
+      const ctx = canvas.getContext('2d');
+      let W, H;
+      let snowflakes = [];
+
+      function resizeCanvas() {
+        W = canvas.width = window.innerWidth;
+        H = canvas.height = window.innerHeight;
+      }
+
+      function createSnowflakes(count) {
+        snowflakes = [];
+        for (let i = 0; i < count; i++) {
+          snowflakes.push({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            r: Math.random() * 2.5 + 0.8,
+            speedY: Math.random() * 0.8 + 0.4,
+            speedX: Math.random() * 0.4 - 0.2,
+            opacity: Math.random() * 0.6 + 0.4
+          });
+        }
+      }
+
+      function drawSnow() {
+        ctx.clearRect(0, 0, W, H);
+        snowflakes.forEach(f => {
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          const greenish = Math.random() < 0.15;
+          ctx.fillStyle = greenish
+            ? `rgba(200,255,210,${f.opacity})`
+            : `rgba(255,255,255,${f.opacity})`;
+          ctx.fill();
+
+          f.y += f.speedY;
+          f.x += f.speedX;
+
+          if (f.y > H) { f.y = -5; f.x = Math.random() * W; }
+          if (f.x > W) f.x = 0;
+          if (f.x < 0) f.x = W;
+        });
+        requestAnimationFrame(drawSnow);
+      }
+
+      window.addEventListener('resize', () => {
+        resizeCanvas();
+        createSnowflakes(120);
+      });
+
+      resizeCanvas();
+      createSnowflakes(120);
+      drawSnow();
+    })();
+  </script>
+</body>
+</html>
